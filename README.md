@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Flux-Frontiers/memory_kg/main/assets/memorykg_banner.png" alt="MemoryKG" width="720"/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Flux-Frontiers/memory_kg/main/assets/memorykg_banner.png">
+    <img src="https://raw.githubusercontent.com/Flux-Frontiers/memory_kg/main/assets/memorykg_banner_paper.png" alt="MemoryKG" width="720"/>
+  </picture>
 </p>
 
 [![CI](https://github.com/Flux-Frontiers/memory_kg/actions/workflows/ci.yml/badge.svg)](https://github.com/Flux-Frontiers/memory_kg/actions/workflows/ci.yml)
