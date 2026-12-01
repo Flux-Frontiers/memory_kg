@@ -361,5 +361,7 @@ The `.memorykg/` directory holds the SQLite graph, the sqlite-vec vector store, 
 
 ## Full Reference
 
+Both are in the memory_kg repo (`~/repos/memory_kg`, https://github.com/Flux-Frontiers/memory_kg).
+
 See `docs/MCP.md` for complete MCP config templates and tool semantics.
 See `docs/ingestion.md` for the complete ingestion architecture (core build + multipass pipeline).
