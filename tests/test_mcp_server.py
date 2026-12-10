@@ -324,7 +324,6 @@ def built(tmp_path, monkeypatch):
         "memory_kg.kg.SentenceTransformerEmbedder", lambda *_a, **_k: _KeywordEmbedder()
     )
     (tmp_path / "whales.md").write_text("# Whales\n\nHumpback whales sing long songs.\n")
-    # One paragraph of five lines: a span that a pack context can widen.
     (tmp_path / "notes.md").write_text(
         "# Notes\n\n" + "".join(f"Note {i} about a rocket.\n" for i in range(5))
     )
@@ -351,17 +350,17 @@ def test_query_and_pack_keep_the_kg_utils_contract(built):
     assert check_pack(built, "whale songs and rockets", k=4) == []
 
 
-def test_a_pack_snippet_has_lines_while_the_file_is_unchanged(built, tmp_path):
-    def snippets(path: str) -> list[dict]:
-        return [
-            n["snippet"]
-            for n in built.pack("whale songs office rockets", k=6, context=0).nodes
-            if n["kind"] == "chunk" and n["snippet"]["path"] == path
-        ]
-
-    assert [(s["start"], s["end"]) for s in snippets("whales.md")] == [(3, 3)]
-    assert [(s["start"], s["end"]) for s in snippets("notes.md")] == [(3, 7)]
+def test_a_pack_snippet_is_the_excerpt_with_no_lines(built):
+    narrow = built.pack("whale songs office rockets", k=6, context=0).nodes
+    wide = built.pack("whale songs office rockets", k=6, context=5).nodes
+    assert [n.get("snippet") for n in narrow] == [n.get("snippet") for n in wide]
+    chunks = [n for n in narrow if n["kind"] == "chunk"]
+    assert chunks
+    for n in chunks:
+        assert n["snippet"] == {
+            "path": n["file_path"],
+            "text": n["excerpt"],
+            "start": None,
+            "end": None,
+        }
     assert built.analyze().startswith("# MemoryKG Analysis Report")
-    whales = tmp_path / "whales.md"
-    whales.write_text(whales.read_text().replace("Humpback", "Blue"))
-    assert [(s["start"], s["end"]) for s in snippets("whales.md")] == [(None, None)]

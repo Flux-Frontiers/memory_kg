@@ -23,7 +23,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from kg_utils.contract import snippet_from_offsets
 from kg_utils.stats import kg_stats, stats_from_store
 from kg_utils.validation import MAX_MAX_NODES, bounded_int
 from kg_utils.vector_backend import SqliteVecBackend
@@ -784,14 +783,13 @@ class MemoryKG:
         """Hybrid query + text excerpt extraction.
 
         Each node with text also carries it as ``snippet`` (the kg_utils
-        contract). When the node's stored character span still matches its
-        source file and the text is not truncated, the snippet has 1-based
-        line numbers and takes in ``context`` lines either side; otherwise it
-        is the excerpt, with ``start`` and ``end`` None.
+        contract): the excerpt, with ``start`` and ``end`` None, because a
+        chunk has no line span.
 
         :param q: Natural-language query.
         :param k: Top-K semantic hits.
-        :param context: Extra lines around each snippet that has a line span.
+        :param context: Accepted for the kg_utils contract; with no line span
+            to widen, it changes nothing.
         :param min_score: Drop nodes whose ``relevance.semantic`` is below this.
         :param hop: Graph expansion hops.
         :param rels: Edge types to expand.
@@ -852,7 +850,12 @@ class MemoryKG:
             elif raw_text:
                 n["excerpt"] = raw_text
             if raw_text:
-                n["snippet"] = self._snippet(n, context)
+                n["snippet"] = {
+                    "path": n.get("file_path") or "",
+                    "text": n["excerpt"],
+                    "start": None,
+                    "end": None,
+                }
 
         # Strip internal keys
         for n in kept:
@@ -870,27 +873,6 @@ class MemoryKG:
             nodes=kept,
             edges=edges,
         )
-
-    def _snippet(self, n: dict, context: int) -> dict[str, Any]:
-        """Build a node's contract snippet; see :meth:`pack`.
-
-        :param n: A node with ``text`` and, by now, ``excerpt``.
-        :param context: Extra lines either side of a line span.
-        :return: ``{"path", "text", "start", "end"}``.
-        """
-        path = n.get("file_path") or ""
-        plain = {"path": path, "text": n["excerpt"], "start": None, "end": None}
-        start, end = n.get("char_start"), n.get("char_end")
-        if not path or start is None or end is None or n["excerpt"] != n["text"]:
-            return plain
-        try:
-            source = (self.corpus_root / path).read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError):
-            return plain
-        # Chunk text is stored with its whitespace collapsed, so compare that way.
-        if source[start:end].split() != n["text"].split():
-            return plain  # the file changed since the build; its lines would be wrong
-        return dict(snippet_from_offsets(path, source, start, end, context))
 
     def analyze(self) -> str:
         """Report the graph's size as Markdown.
