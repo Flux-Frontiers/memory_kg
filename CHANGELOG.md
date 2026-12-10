@@ -29,6 +29,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   pdoc task and `assets/logo-md-256x256.png` for `scripts/generate_wiki.py`,
   which both expected and neither found.
 
+### Changed
+
+- **Requires kgmodule-utils 0.35.0**, the release with the contract checks
+  and `embedder=` on `KGModule`. `sentence-transformers` is capped below 6,
+  as kgmodule-utils caps it, so the lock moves it from 6.2.0 back to 5.7.0.
+  The lock also moves filelock from 4.2.9 to 4.4.2, which closes 30 security
+  alerts.
+
 ### Fixed
 
 - **The lock installs one cuBLAS on Linux x86_64.** It was written by Poetry
