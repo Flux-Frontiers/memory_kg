@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from kg_utils.contract import snippet_from_offsets
 from kg_utils.stats import kg_stats, stats_from_store
 from kg_utils.validation import MAX_MAX_NODES, bounded_int
 from kg_utils.vector_backend import SqliteVecBackend
@@ -289,6 +290,31 @@ def _semantic_rank_boost(node_id: str, edges: list[dict]) -> float:
 # ---------------------------------------------------------------------------
 # MemoryKG — orchestrator
 # ---------------------------------------------------------------------------
+
+
+def _with_contract_keys(ranked: list[dict], min_score: float) -> list[dict]:
+    """Add the kg_utils contract keys to ranked nodes and apply ``min_score``.
+
+    :param ranked: Nodes in rank order, each with ``_rank_key`` whose first
+        element is the cosine distance of the seed it was reached from.
+    :param min_score: Drop nodes whose seed cosine is below this.
+    :return: The nodes kept, in the same order.
+    """
+    sims = [max(0.0, 1.0 - n["_rank_key"][0]) for n in ranked]
+    best = max(sims, default=0.0)
+    kept = []
+    for n, sim in zip(ranked, sims, strict=True):
+        if sim < min_score:
+            continue
+        n["relevance"] = {
+            "semantic": sim,
+            "score": sim / best if best > 0 else 0.0,
+            "hop": n["_rank_key"][1],
+        }
+        n["module_path"] = n.get("file_path")
+        n["docstring"] = (n.get("text") or n.get("title") or "")[:200]
+        kept.append(n)
+    return kept
 
 
 class MemoryKG:
@@ -645,6 +671,7 @@ class MemoryKG:
         q: str,
         *,
         k: int = 8,
+        min_score: float = 0.0,
         hop: int = 1,
         rels: tuple[str, ...] = DEFAULT_RELS,
         max_nodes: int = 25,
@@ -653,8 +680,15 @@ class MemoryKG:
     ) -> QueryResult:
         """Hybrid query: semantic seeding + structural expansion.
 
+        Each node carries the kg_utils contract keys beside its own:
+        ``relevance`` (``semantic`` is the cosine of the seed it was reached
+        from, ``score`` that over the best seed's), ``module_path`` (its
+        ``file_path``) and ``docstring`` (the first 200 characters of its
+        text, else its title).
+
         :param q: Natural-language query.
         :param k: Top-K semantic hits.
+        :param min_score: Drop nodes whose ``relevance.semantic`` is below this.
         :param hop: Graph expansion hops.
         :param rels: Edge types to expand.
         :param max_nodes: Maximum nodes to return.
@@ -704,6 +738,7 @@ class MemoryKG:
             ranked_nodes.append(n)
 
         ranked_nodes.sort(key=lambda x: x["_rank_key"])
+        ranked_nodes = _with_contract_keys(ranked_nodes, min_score)
 
         nodes: list[dict] = []
         kept_ids: set[str] = set()
@@ -739,6 +774,8 @@ class MemoryKG:
         q: str,
         *,
         k: int = 8,
+        context: int = 5,
+        min_score: float = 0.0,
         hop: int = 1,
         rels: tuple[str, ...] = DEFAULT_RELS,
         max_chars: int = 2000,
@@ -746,8 +783,16 @@ class MemoryKG:
     ) -> TextPack:
         """Hybrid query + text excerpt extraction.
 
+        Each node with text also carries it as ``snippet`` (the kg_utils
+        contract). When the node's stored character span still matches its
+        source file and the text is not truncated, the snippet has 1-based
+        line numbers and takes in ``context`` lines either side; otherwise it
+        is the excerpt, with ``start`` and ``end`` None.
+
         :param q: Natural-language query.
         :param k: Top-K semantic hits.
+        :param context: Extra lines around each snippet that has a line span.
+        :param min_score: Drop nodes whose ``relevance.semantic`` is below this.
         :param hop: Graph expansion hops.
         :param rels: Edge types to expand.
         :param max_chars: Maximum characters per text excerpt.
@@ -783,6 +828,7 @@ class MemoryKG:
             raw_nodes.append(n)
 
         raw_nodes.sort(key=lambda x: x["_rank_key"])
+        raw_nodes = _with_contract_keys(raw_nodes, min_score)
 
         # Deduplicate: skip document/section nodes whose chunks are already included
         kept: list[dict] = []
@@ -805,6 +851,8 @@ class MemoryKG:
                 n["excerpt"] = raw_text[:max_chars] + "…"
             elif raw_text:
                 n["excerpt"] = raw_text
+            if raw_text:
+                n["snippet"] = self._snippet(n, context)
 
         # Strip internal keys
         for n in kept:
@@ -822,6 +870,47 @@ class MemoryKG:
             nodes=kept,
             edges=edges,
         )
+
+    def _snippet(self, n: dict, context: int) -> dict[str, Any]:
+        """Build a node's contract snippet; see :meth:`pack`.
+
+        :param n: A node with ``text`` and, by now, ``excerpt``.
+        :param context: Extra lines either side of a line span.
+        :return: ``{"path", "text", "start", "end"}``.
+        """
+        path = n.get("file_path") or ""
+        plain = {"path": path, "text": n["excerpt"], "start": None, "end": None}
+        start, end = n.get("char_start"), n.get("char_end")
+        if not path or start is None or end is None or n["excerpt"] != n["text"]:
+            return plain
+        try:
+            source = (self.corpus_root / path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            return plain
+        # Chunk text is stored with its whitespace collapsed, so compare that way.
+        if source[start:end].split() != n["text"].split():
+            return plain  # the file changed since the build; its lines would be wrong
+        return dict(snippet_from_offsets(path, source, start, end, context))
+
+    def analyze(self) -> str:
+        """Report the graph's size as Markdown.
+
+        :return: A short Markdown report: node and edge totals, and nodes by kind.
+        """
+        s = self.stats()
+        lines = [
+            "# MemoryKG Analysis Report",
+            "",
+            f"**corpus:** `{self.corpus_root}`",
+            "",
+            f"- Total nodes: **{s['nodes']['total']}**",
+            f"- Total edges: **{s['edges']['total']}**",
+            "",
+            "## Nodes by kind",
+            "",
+        ]
+        lines += [f"- {kind}: {count}" for kind, count in sorted(s["nodes"]["by_kind"].items())]
+        return "\n".join(lines) + "\n"
 
     # ------------------------------------------------------------------
     # Convenience

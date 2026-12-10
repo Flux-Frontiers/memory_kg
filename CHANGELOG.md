@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`query()` and `pack()` keep the kg_utils contract** (kgmodule-utils
+  0.35.0, fleet item 82 step 5), so kg-rag can serve MemoryKG through its
+  generic adapter. Each node gains `relevance` (`semantic` is the cosine of
+  the seed it was reached from, `score` that over the best seed's),
+  `module_path` (its `file_path`) and `docstring` (the first 200 characters
+  of its text, else its title). Both methods take `min_score`, which drops
+  nodes whose `relevance.semantic` is below it. `pack()` takes `context`,
+  and each node with text carries it as `snippet`: with 1-based line
+  numbers, widened by `context`, when the node's stored character span
+  still matches its source file; otherwise the excerpt with no line span.
+  A chunk merged from several paragraphs records only the first
+  paragraph's span, so it gets no lines.
+- **`MemoryKG.analyze()`**: a short Markdown report of node and edge
+  totals and nodes by kind.
 - **An Art Techno logo.** The memory array: a memory chip's cell grid, where
   a query lights three cells and their bit lines carry them into the die, with
   the tagline RECALL WITHOUT INFERENCE. `scripts/build_logo.py` draws the
