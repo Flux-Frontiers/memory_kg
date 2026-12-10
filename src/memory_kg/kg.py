@@ -291,6 +291,31 @@ def _semantic_rank_boost(node_id: str, edges: list[dict]) -> float:
 # ---------------------------------------------------------------------------
 
 
+def _with_contract_keys(ranked: list[dict], min_score: float) -> list[dict]:
+    """Add the kg_utils contract keys to ranked nodes and apply ``min_score``.
+
+    :param ranked: Nodes in rank order, each with ``_rank_key`` whose first
+        element is the cosine distance of the seed it was reached from.
+    :param min_score: Drop nodes whose seed cosine is below this.
+    :return: The nodes kept, in the same order.
+    """
+    sims = [max(0.0, 1.0 - n["_rank_key"][0]) for n in ranked]
+    best = max(sims, default=0.0)
+    kept = []
+    for n, sim in zip(ranked, sims, strict=True):
+        if sim < min_score:
+            continue
+        n["relevance"] = {
+            "semantic": sim,
+            "score": sim / best if best > 0 else 0.0,
+            "hop": n["_rank_key"][1],
+        }
+        n["module_path"] = n.get("file_path")
+        n["docstring"] = (n.get("text") or n.get("title") or "")[:200]
+        kept.append(n)
+    return kept
+
+
 class MemoryKG:
     """Top-level orchestrator for the Document Knowledge Graph.
 
@@ -645,6 +670,7 @@ class MemoryKG:
         q: str,
         *,
         k: int = 8,
+        min_score: float = 0.0,
         hop: int = 1,
         rels: tuple[str, ...] = DEFAULT_RELS,
         max_nodes: int = 25,
@@ -653,8 +679,15 @@ class MemoryKG:
     ) -> QueryResult:
         """Hybrid query: semantic seeding + structural expansion.
 
+        Each node carries the kg_utils contract keys beside its own:
+        ``relevance`` (``semantic`` is the cosine of the seed it was reached
+        from, ``score`` that over the best seed's), ``module_path`` (its
+        ``file_path``) and ``docstring`` (the first 200 characters of its
+        text, else its title).
+
         :param q: Natural-language query.
         :param k: Top-K semantic hits.
+        :param min_score: Drop nodes whose ``relevance.semantic`` is below this.
         :param hop: Graph expansion hops.
         :param rels: Edge types to expand.
         :param max_nodes: Maximum nodes to return.
@@ -704,6 +737,7 @@ class MemoryKG:
             ranked_nodes.append(n)
 
         ranked_nodes.sort(key=lambda x: x["_rank_key"])
+        ranked_nodes = _with_contract_keys(ranked_nodes, min_score)
 
         nodes: list[dict] = []
         kept_ids: set[str] = set()
@@ -739,6 +773,8 @@ class MemoryKG:
         q: str,
         *,
         k: int = 8,
+        context: int = 5,
+        min_score: float = 0.0,
         hop: int = 1,
         rels: tuple[str, ...] = DEFAULT_RELS,
         max_chars: int = 2000,
@@ -746,8 +782,15 @@ class MemoryKG:
     ) -> TextPack:
         """Hybrid query + text excerpt extraction.
 
+        Each node with text also carries it as ``snippet`` (the kg_utils
+        contract): the excerpt, with ``start`` and ``end`` None, because a
+        chunk has no line span.
+
         :param q: Natural-language query.
         :param k: Top-K semantic hits.
+        :param context: Accepted for the kg_utils contract; with no line span
+            to widen, it changes nothing.
+        :param min_score: Drop nodes whose ``relevance.semantic`` is below this.
         :param hop: Graph expansion hops.
         :param rels: Edge types to expand.
         :param max_chars: Maximum characters per text excerpt.
@@ -783,6 +826,7 @@ class MemoryKG:
             raw_nodes.append(n)
 
         raw_nodes.sort(key=lambda x: x["_rank_key"])
+        raw_nodes = _with_contract_keys(raw_nodes, min_score)
 
         # Deduplicate: skip document/section nodes whose chunks are already included
         kept: list[dict] = []
@@ -805,6 +849,13 @@ class MemoryKG:
                 n["excerpt"] = raw_text[:max_chars] + "…"
             elif raw_text:
                 n["excerpt"] = raw_text
+            if raw_text:
+                n["snippet"] = {
+                    "path": n.get("file_path") or "",
+                    "text": n["excerpt"],
+                    "start": None,
+                    "end": None,
+                }
 
         # Strip internal keys
         for n in kept:
@@ -822,6 +873,26 @@ class MemoryKG:
             nodes=kept,
             edges=edges,
         )
+
+    def analyze(self) -> str:
+        """Report the graph's size as Markdown.
+
+        :return: A short Markdown report: node and edge totals, and nodes by kind.
+        """
+        s = self.stats()
+        lines = [
+            "# MemoryKG Analysis Report",
+            "",
+            f"**corpus:** `{self.corpus_root}`",
+            "",
+            f"- Total nodes: **{s['nodes']['total']}**",
+            f"- Total edges: **{s['edges']['total']}**",
+            "",
+            "## Nodes by kind",
+            "",
+        ]
+        lines += [f"- {kind}: {count}" for kind, count in sorted(s["nodes"]["by_kind"].items())]
+        return "\n".join(lines) + "\n"
 
     # ------------------------------------------------------------------
     # Convenience

@@ -313,3 +313,54 @@ def test_query_and_pack_through_mcp(tmp_path, monkeypatch):
     assert "whales.md" in found.structuredContent["nodes"][0]["file_path"]
     assert not packed.isError and "whales sing" in packed.content[0].text.lower()
     assert narrowed.structuredContent["rels"] == ["NEXT"]
+
+
+@pytest.fixture
+def built(tmp_path, monkeypatch):
+    """A real MemoryKG over two small files, embedded by keyword."""
+    from memory_kg import MemoryKG
+
+    monkeypatch.setattr(
+        "memory_kg.kg.SentenceTransformerEmbedder", lambda *_a, **_k: _KeywordEmbedder()
+    )
+    (tmp_path / "whales.md").write_text("# Whales\n\nHumpback whales sing long songs.\n")
+    (tmp_path / "notes.md").write_text(
+        "# Notes\n\n" + "".join(f"Note {i} about a rocket.\n" for i in range(5))
+    )
+    (tmp_path / "rockets.md").write_text("# Rockets\n\nRockets burn fuel to fly.\n")
+    kg = MemoryKG(
+        tmp_path,
+        chunk_strategy="fixed",
+        enable_topics=False,
+        enable_entities=False,
+        enable_keywords=False,
+    )
+    kg.build(wipe=True, discover_similar=False)
+    yield kg
+    kg.close()
+
+
+def test_query_and_pack_keep_the_kg_utils_contract(built):
+    """kg-rag's generic adapter reads these keys and parameters (fleet item 82 step 5)."""
+    from kg_utils.contract import check_constructor, check_methods, check_pack, check_query
+
+    assert check_constructor(type(built)) == []
+    assert check_methods(type(built)) == []
+    assert check_query(built, "whale songs and rockets", k=4) == []
+    assert check_pack(built, "whale songs and rockets", k=4) == []
+
+
+def test_a_pack_snippet_is_the_excerpt_with_no_lines(built):
+    narrow = built.pack("whale songs office rockets", k=6, context=0).nodes
+    wide = built.pack("whale songs office rockets", k=6, context=5).nodes
+    assert [n.get("snippet") for n in narrow] == [n.get("snippet") for n in wide]
+    chunks = [n for n in narrow if n["kind"] == "chunk"]
+    assert chunks
+    for n in chunks:
+        assert n["snippet"] == {
+            "path": n["file_path"],
+            "text": n["excerpt"],
+            "start": None,
+            "end": None,
+        }
+    assert built.analyze().startswith("# MemoryKG Analysis Report")

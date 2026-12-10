@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`query()` and `pack()` keep the kg_utils contract** (kgmodule-utils
+  0.35.0, fleet item 82 step 5), so kg-rag can serve MemoryKG through its
+  generic adapter. Each node gains `relevance` (`semantic` is the cosine of
+  the seed it was reached from, `score` that over the best seed's),
+  `module_path` (its `file_path`) and `docstring` (the first 200 characters
+  of its text, else its title). Both methods take `min_score`, which drops
+  nodes whose `relevance.semantic` is below it. Each `pack()` node with
+  text carries it as `snippet`: the excerpt, with `start` and `end` None,
+  because a chunk has no line span. `pack()` takes `context`, which the
+  contract passes and which changes nothing here.
+- **`MemoryKG.analyze()`**: a short Markdown report of node and edge
+  totals and nodes by kind.
 - **An Art Techno logo.** The memory array: a memory chip's cell grid, where
   a query lights three cells and their bit lines carry them into the die, with
   the tagline RECALL WITHOUT INFERENCE. `scripts/build_logo.py` draws the
@@ -16,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The README header shows the banner. It also writes `src/logo.png` for the
   pdoc task and `assets/logo-md-256x256.png` for `scripts/generate_wiki.py`,
   which both expected and neither found.
+
+### Changed
+
+- **Requires kgmodule-utils 0.35.0**, the release with the contract checks
+  and `embedder=` on `KGModule`. `sentence-transformers` is capped below 6,
+  as kgmodule-utils caps it, so the lock moves it from 6.2.0 back to 5.7.0.
+  The lock also moves filelock from 4.2.9 to 4.4.2, which closes 30 security
+  alerts.
 
 ### Fixed
 

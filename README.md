@@ -215,7 +215,7 @@ poetry run python3 benchmarks/convomem/convomem_bench.py --limit 1000 --tier 4
 | [docs/installation.md](docs/installation.md) | Detailed install, dev setup, entry points, config |
 | [docs/cli-reference.md](docs/cli-reference.md) | Full CLI reference with all options |
 | [docs/ingestion.md](docs/ingestion.md) | Build pipeline architecture, **node kinds & edge types** |
-| [docs/python-api.md](docs/python-api.md) | `MemoryKG` class — build, query, haystack-scoping, passage packing |
+| [docs/python-api.md](docs/python-api.md) | `MemoryKG` class — build, query, haystack-scoping, `min_score` and relevance, passage packing, `analyze()` |
 | [docs/MCP.md](docs/MCP.md) | MCP server setup (Claude Code, Copilot, Claude Desktop, Cline) |
 | [docs/CHEATSHEET.md](docs/CHEATSHEET.md) | MCP tool query patterns and examples |
 | [docs/SNAPSHOTS.md](docs/SNAPSHOTS.md) | Snapshot workflow and diff guide |
