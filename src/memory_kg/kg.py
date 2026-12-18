@@ -711,7 +711,7 @@ class MemoryKG:
             )
         """
         hits = self.index.search(q, k=k, seed_kinds=seed_kinds, haystack_files=haystack_files)
-        seed_ids: set[str] = {h.id for h in hits}
+        seed_ids: list[str] = list(dict.fromkeys(h.id for h in hits))  # best match first
         seed_rank: dict[str, dict] = {h.id: {"rank": h.rank, "dist": h.distance} for h in hits}
 
         meta = self.store.expand(seed_ids, hop=hop, rels=rels)
@@ -799,7 +799,7 @@ class MemoryKG:
         """
         hits = self.index.search(q, k=k)
         seed_rank: dict[str, dict] = {h.id: {"rank": h.rank, "dist": h.distance} for h in hits}
-        seed_ids: set[str] = set(seed_rank.keys())
+        seed_ids: list[str] = list(seed_rank)  # best match first
 
         meta = self.store.expand(seed_ids, hop=hop, rels=rels)
         all_ids = set(meta.keys())

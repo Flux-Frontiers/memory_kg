@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A node next to two matches is credited to the better one.**
+  `GraphStore.expand` walked its frontier in sorted ID order, so a node
+  reached from two seeds at the same hop took the lowest-ID seed as its
+  `via_seed`, and `query` and `pack` ranked it by that match even when
+  another seed matched better. `expand` now takes the seeds best match
+  first and keeps that order at every hop; `query` and `pack` pass them in
+  search order. Results stay the same in every process. This matches
+  kgmodule-utils 0.37.0 (fleet sweep item 138).
+
 ### Changed
 
 - The `memorykg` Claude Code skill moved to `plugin/skills/memorykg/`.

@@ -511,7 +511,7 @@ class GraphStore:
 
     def expand(
         self,
-        seed_ids: set[str],
+        seed_ids: Iterable[str],
         *,
         hop: int = 1,
         rels: tuple[str, ...] = DEFAULT_RELS,
@@ -522,25 +522,26 @@ class GraphStore:
         :class:`ProvMeta` (minimum hop distance and originating seed).
 
         When several nodes at the same hop reach the same neighbour, the first
-        one to claim it supplies its ``via_seed``. The frontier is therefore
-        traversed in sorted ID order: iterating the set directly would let
-        Python's per-process string hash randomisation pick the winner, and
-        ``via_seed`` supplies the ``base_dist`` that orders results in
-        :meth:`MemoryKG.query` — so an arbitrary winner reorders the tail and
-        changes which node survives ``max_nodes`` truncation.
+        one to claim it supplies its ``via_seed``, and ``via_seed`` supplies
+        the ``base_dist`` that orders results in :meth:`MemoryKG.query`. The
+        seeds therefore go in best match first, and the frontier keeps that
+        order at every hop, so a shared neighbour is credited to the better
+        match in every process. A set gives no such order.
 
-        :param seed_ids: Starting node IDs (hop 0).
+        :param seed_ids: Starting node IDs (hop 0), best match first.
         :param hop: Maximum number of hops to traverse.
         :param rels: Edge relation types to follow.
         :return: ``{node_id: ProvMeta}`` for all reachable nodes.
         """
         rels = tuple(rels)
-        meta: dict[str, ProvMeta] = {sid: ProvMeta(best_hop=0, via_seed=sid) for sid in seed_ids}
-        frontier: set[str] = set(seed_ids)
+        meta: dict[str, ProvMeta] = {}
+        for sid in seed_ids:
+            meta.setdefault(sid, ProvMeta(best_hop=0, via_seed=sid))
+        frontier: list[str] = list(meta)
 
         for h in range(1, hop + 1):
-            nxt: set[str] = set()
-            for nid in sorted(frontier):
+            nxt: list[str] = []
+            for nid in frontier:
                 rows = self.con.execute(
                     f"""
                     SELECT src, dst FROM edges
@@ -551,12 +552,12 @@ class GraphStore:
                 ).fetchall()
                 for src, dst in rows:
                     for cand in (src, dst):
-                        if cand not in meta or h < meta[cand].best_hop:
+                        if cand not in meta:
                             meta[cand] = ProvMeta(
                                 best_hop=h,
                                 via_seed=meta[nid].via_seed,
                             )
-                            nxt.add(cand)
+                            nxt.append(cand)
             frontier = nxt
 
         return meta
