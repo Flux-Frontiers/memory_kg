@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The `memorykg` Claude Code skill moved to `plugin/skills/memorykg/`.
+  `.claude/skills/memorykg` is now a symlink to it; `scripts/install-skill.sh`
+  and `/memorykg` use the new path.
+
 ## [0.14.0] - 2026-12-10
 
 ### Added
