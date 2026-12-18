@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-18
+
 ### Fixed
 
 - **A node next to two matches is credited to the better one.**
@@ -20,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The lock tracks kgmodule-utils 0.37.0 and current releases of the other
+  dependencies. The floors are unchanged.
 - The `memorykg` Claude Code skill moved to `plugin/skills/memorykg/`.
   `.claude/skills/memorykg` is now a symlink to it; `scripts/install-skill.sh`
   and `/memorykg` use the new path.

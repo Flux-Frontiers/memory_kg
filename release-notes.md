@@ -1,42 +1,38 @@
-# Release Notes -- v0.14.0
+# Release Notes -- v0.14.1
 
-> Released: 2026-12-10
+> Released: 2026-12-18
 
-MemoryKG 0.14.0 keeps the kg_utils contract, so kg-rag can serve a memory
-corpus through its generic adapter. It also fixes a lock that installed two
-versions of a CUDA library on Linux, and it has a new logo.
+MemoryKG 0.14.1 fixes how graph expansion credits a node that two search
+matches share. Such a node is now credited to the better match and ranked by
+it, so results with `hop` > 0 rank neighbors by the best evidence that
+reached them. Results at `hop=0` are unchanged.
 
 ## What changed
 
-**Relevance on every node, and `min_score`.** Each node from `query()` and
-`pack()` carries `relevance`: `semantic` is the cosine of the seed the node
-was reached from, and `score` is that cosine divided by the best seed's.
-Each node also carries `module_path` and `docstring`. Both methods take
-`min_score`, which drops nodes whose `relevance.semantic` is below it. Each
-`pack()` node that has text carries it as `snippet`, with no line span.
+**A node next to two matches is credited to the better one.** `expand`
+walked its frontier in sorted node-ID order, so a node reached from two
+seeds at the same hop took the lowest-ID seed as its `via_seed`, and `query`
+and `pack` ranked it by that match even when another seed matched better.
+`expand` now takes the seeds best match first and keeps that order at every
+hop, and `query` and `pack` pass them in search order. Results stay the same
+in every process. On memory_kg's own index, ten questions as `query` and
+`pack` at `hop=1`: 10 of the 20 result lists changed their top 5. For
+example, a CHANGELOG chunk that matched both `keyword:temporal` (0.795) and
+`entity:temporal` (0.789) was credited to the weaker one before and is now
+credited to the stronger. This matches kgmodule-utils 0.37.0.
 
-**`MemoryKG.analyze()`.** It returns a short Markdown report: node and edge
-totals, and nodes by kind.
+**Current dependencies.** The lock tracks kgmodule-utils 0.37.0 and current
+releases of the other dependencies. No dependency floor changed.
 
-**The lock installs one cuBLAS on Linux x86_64.** The previous lock was
-written by Poetry 2.5.1, which marked the second `nvidia-cublas` and
-`nvidia-cuda-nvrtc` entries for every Linux machine, so an x86_64 install
-from the lock got two versions of each. The lock is rewritten with Poetry
-2.4.3, and a test now fails when the lock would install two versions of a
-package on one platform.
-
-**A new logo.** The memory array, in Art Techno, with the tagline RECALL
-WITHOUT INFERENCE. The README's images now use absolute URLs, so they show
-on PyPI.
-
-**Dependencies.** MemoryKG requires kgmodule-utils 0.35.0 and caps
-sentence-transformers below 6, as kgmodule-utils does. The lock carries
-filelock 4.4.2, which closes 30 security alerts.
+**The `memorykg` skill moved.** The Claude Code skill now lives at
+`plugin/skills/memorykg/`; `.claude/skills/memorykg` is a symlink to it.
 
 ## Upgrading
 
-No rebuild is needed. `docs/python-api.md` describes the new keys and
-parameters.
+No rebuild is needed: the index format is unchanged. Results with `hop` > 0
+can change in order and, under `max_nodes`, in membership. The retrieval
+benchmarks in `benchmarks/` use `hop` > 0 and have not been rerun against
+this release.
 
 ---
 

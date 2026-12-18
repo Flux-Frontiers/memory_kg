@@ -1,6 +1,6 @@
 {
   "format": "1.0",
-  "last_update": "2026-12-10T13:41:38.160719+00:00",
+  "last_update": "2026-12-18T23:18:27.298059+00:00",
   "snapshots": [
     {
       "key": "92f29d06e99afffef54d0710b101554a74a2eace",
@@ -312,6 +312,52 @@
           "nodes": 445,
           "edges": 1235,
           "coverage_delta": 0.024788367235168862,
+          "issues_delta": 0
+        }
+      }
+    },
+    {
+      "key": "0.14.1",
+      "branch": "release/0.14.1",
+      "timestamp": "2026-12-18T23:18:27.296698+00:00",
+      "version": "0.14.1",
+      "subject": "repo:memory-kg",
+      "tool": "memory-kg",
+      "tool_version": "0.14.1",
+      "file": "0.14.1.json",
+      "metrics": {
+        "db_path": ".memorykg/graph.sqlite",
+        "total_nodes": 4484,
+        "total_edges": 25504,
+        "node_counts": {
+          "chunk": 1163,
+          "document": 23,
+          "entity": 813,
+          "keyword": 1225,
+          "section": 439,
+          "topic": 821
+        },
+        "edge_counts": {
+          "CONTAINS": 1602,
+          "CO_OCCURS_WITH": 12504,
+          "HAS_KEYWORD": 4134,
+          "HAS_TOPIC": 1102,
+          "MENTIONS_ENTITY": 2710,
+          "NEXT": 641,
+          "REFERENCES": 20,
+          "SIMILAR_TO": 2791
+        },
+        "meaningful_nodes": 4461,
+        "coverage_score": 0.8647176841501863,
+        "issues_count": 0,
+        "complexity_median": 20.0
+      },
+      "deltas": {
+        "vs_previous": null,
+        "vs_baseline": {
+          "nodes": 774,
+          "edges": 3684,
+          "coverage_delta": 0.023280052014879926,
           "issues_delta": 0
         }
       }
