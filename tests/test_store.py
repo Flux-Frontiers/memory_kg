@@ -142,26 +142,26 @@ def test_store_expand(tmp_path):
     store.close()
 
 
-def test_store_expand_tie_break_is_lowest_seed_id(tmp_path):
-    """When several seeds reach a node at the same hop, the lowest ID claims it.
+def test_store_expand_tie_break_is_the_best_seed(tmp_path):
+    """When several seeds reach a node at the same hop, the first seed claims it.
 
-    `via_seed` selects the `base_dist` that orders the node in `kg.query`, so an
-    arbitrary winner reorders the result tail. Pin the rule rather than leaving
-    it to set iteration order.
+    `via_seed` selects the `base_dist` that orders the node in `kg.query`, so
+    the claim must go to the best match. Seeds come in best first; the lowest
+    ID is no better than any other.
     """
     db = tmp_path / "fan.sqlite"
     store = GraphStore(db)
     nodes, edges, seed_ids = _fan_in_graph()
     store.write(nodes, edges, wipe=True)
 
-    meta = store.expand(set(seed_ids), hop=1, rels=("CONTAINS",))
-
-    assert meta["doc:fan.md"].via_seed == min(seed_ids)
+    for order in (seed_ids, seed_ids[::-1], seed_ids[5:] + seed_ids[:5]):
+        meta = store.expand(order, hop=1, rels=("CONTAINS",))
+        assert meta["doc:fan.md"].via_seed == order[0]
     store.close()
 
 
 def test_store_expand_is_stable_across_hash_seeds(tmp_path):
-    """`expand` must return the same provenance in every process.
+    """`expand` must credit the first seed in every process.
 
     Python randomises string hashing per process, so iterating a `set[str]`
     frontier makes retrieval irreproducible run to run — invisible in aggregate
@@ -178,7 +178,7 @@ def test_store_expand_is_stable_across_hash_seeds(tmp_path):
         from memory_kg.store import GraphStore
 
         store = GraphStore({str(db)!r})
-        meta = store.expand({set(seed_ids)!r}, hop=1, rels=("CONTAINS",))
+        meta = store.expand({seed_ids[::-1]!r}, hop=1, rels=("CONTAINS",))
         print(meta["doc:fan.md"].via_seed)
         store.close()
         """
@@ -196,7 +196,7 @@ def test_store_expand_is_stable_across_hash_seeds(tmp_path):
         )
         seen.add(out.stdout.strip())
 
-    assert seen == {min(seed_ids)}, f"via_seed varies by process: {sorted(seen)}"
+    assert seen == {seed_ids[-1]}, f"via_seed is not the first seed: {sorted(seen)}"
 
 
 def test_store_edges_within(tmp_path):
