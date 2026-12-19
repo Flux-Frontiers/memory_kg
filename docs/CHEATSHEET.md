@@ -3,6 +3,12 @@
 A practical reference for the five MCP tools, with examples drawn from document corpora.
 All queries below work against a live MemoryKG knowledge graph built from `.md` and `.txt` files.
 
+With the Claude Code plugin, each tool is named
+`mcp__plugin_memorykg_memorykg__<tool>`, for example
+`mcp__plugin_memorykg_memorykg__query`. Every tool and its parameters are
+listed in `plugin/skills/memorykg/references/tools.md`, which is generated
+from the server.
+
 ---
 
 ## The Five Tools at a Glance
