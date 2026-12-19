@@ -1,0 +1,19 @@
+{
+  "name": "memorykg",
+  "version": "0.14.1",
+  "description": "A tool to build a semantically searchable knowledge graph from memories",
+  "author": {
+    "name": "Eric G. Suchanek, PhD"
+  },
+  "homepage": "https://github.com/Flux-Frontiers/memory_kg",
+  "repository": "https://github.com/Flux-Frontiers/memory_kg",
+  "license": "Elastic-2.0",
+  "keywords": [
+    "knowledge-graph",
+    "document-analysis",
+    "markdown",
+    "sqlite-vec",
+    "sqlite",
+    "semantic-search"
+  ]
+}

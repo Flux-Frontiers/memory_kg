@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "memorykg": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/memorykg-mcp",
+      "args": [
+        "--repo",
+        "${CLAUDE_PROJECT_DIR}"
+      ]
+    }
+  }
+}

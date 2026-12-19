@@ -4449,4 +4449,4 @@ viz = ["plotly", "pyvis", "streamlit"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12,<3.14"
-content-hash = "d9db637a67af375bfbb796b064f75cf1037dfa97927dd28e897984f3af23b84c"
+content-hash = "0b35ffba24306a2bfc15d36c8488068de1fbdd0824b721e27661e1e5790e3f59"

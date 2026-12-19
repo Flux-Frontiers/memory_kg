@@ -104,10 +104,19 @@ memorykg pack "configuration reference" --fmt md --out context.md
 ## Installation
 
 ```bash
-pip install 'memory-kg @ git+https://github.com/Flux-Frontiers/memory_kg.git'
+uv tool install memory-kg         # the memorykg command, from any directory
 ```
 
-See [docs/installation.md](docs/installation.md) for editable installs, dev setup, and offline model caching.
+`memorykg` is a tool, installed once and run from any corpus; the Claude Code plugin runs that copy. To import MemoryKG as a library instead, `pip install memory-kg`. See [docs/installation.md](docs/installation.md) for editable installs, dev setup, and offline model caching.
+
+In Claude Code, install the `memorykg` plugin instead of editing `.mcp.json`. It brings the MCP server and the MemoryKG skill, and runs the globally installed `memorykg`:
+
+```
+/plugin marketplace add Flux-Frontiers/KGRAG
+/plugin install memorykg@flux-frontiers
+```
+
+Turn on auto-update for the `flux-frontiers` marketplace in `/plugin` to get each release. Details: [docs/installation.md](docs/installation.md#claude-code-plugin).
 
 ---
 

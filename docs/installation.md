@@ -4,15 +4,53 @@
 
 ---
 
-## pip (from GitHub)
+## Quick install
 
 ```bash
 # Core install (SQLite + sqlite-vec + MCP server)
-pip install 'memory-kg @ git+https://github.com/Flux-Frontiers/memory_kg.git'
+uv tool install memory-kg         # or: pipx install memory-kg
 
 # With Streamlit web visualizer (adds Streamlit, pyvis, plotly)
-pip install 'memory-kg[viz] @ git+https://github.com/Flux-Frontiers/memory_kg.git'
+uv tool install 'memory-kg[viz]'
 ```
+
+`memorykg` is a command you run against a corpus, so install it once,
+globally. The Claude Code plugin runs this copy. After a new release, upgrade
+with `uv tool upgrade memory-kg`.
+
+To import MemoryKG as a library in your own project, use
+`pip install memory-kg` or `pip install 'memory-kg[viz]'`.
+
+## Claude Code plugin
+
+In Claude Code, the `memorykg` plugin replaces the `.mcp.json` entry that
+[MCP.md](MCP.md) describes. It starts the server for the open project and
+adds the `memorykg` skill.
+
+1. Install the tool globally. The plugin runs it and never installs Python:
+
+   ```bash
+   uv tool install memory-kg
+   ```
+
+2. Add the fleet marketplace and install the plugin:
+
+   ```
+   /plugin marketplace add Flux-Frontiers/KGRAG
+   /plugin install memorykg@flux-frontiers
+   ```
+
+3. In `/plugin`, turn on auto-update for the `flux-frontiers` marketplace.
+
+Under the plugin, tools are named `mcp__plugin_memorykg_memorykg__<tool>`
+and the skill `memorykg:memorykg`. Remove any `memorykg` entry from the
+project's `.mcp.json`, or Claude Code starts the server twice. The server
+starts only in a project with a built graph: run `memorykg build` from the
+project root, which writes the graph to `<project>/.memorykg/`.
+
+To regenerate the plugin's files after changing a tool, run
+`memorykg mcp --write-plugin plugin` from the repo root;
+`tests/test_plugin.py` fails until you do.
 
 ## Poetry
 
