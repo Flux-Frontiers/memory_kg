@@ -1,6 +1,6 @@
 {
   "name": "memorykg",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "A tool to build a semantically searchable knowledge graph from memories",
   "author": {
     "name": "Eric G. Suchanek, PhD"
