@@ -44,9 +44,25 @@ adds the `memorykg` skill.
 
 Under the plugin, tools are named `mcp__plugin_memorykg_memorykg__<tool>`
 and the skill `memorykg:memorykg`. Remove any `memorykg` entry from the
-project's `.mcp.json`, or Claude Code starts the server twice. The server
-starts only in a project with a built graph: run `memorykg build` from the
-project root, which writes the graph to `<project>/.memorykg/`.
+project's `.mcp.json`, or Claude Code starts the server twice. In a
+project with no graph, the server starts and each tool call returns an error
+until you run `memorykg build` from the project root, which writes the graph
+to `<project>/.memorykg/`.
+
+## Codex plugin
+
+The same plugin installs in Codex. Install the tool globally as above, then:
+
+```bash
+codex plugin marketplace add Flux-Frontiers/KGRAG
+codex plugin add memorykg@flux-frontiers
+```
+
+Remove any `[mcp_servers.memorykg]` entry from `.codex/config.toml`: it takes
+precedence over the plugin's server. The plugin forwards `MEMORYKG_REPO`,
+`KG_EMBED_DEVICE` and `KGRAG_MODEL_DIR` from your environment.
+
+## Regenerating the plugin
 
 To regenerate the plugin's files after changing a tool, run
 `memorykg mcp --write-plugin plugin` from the repo root;

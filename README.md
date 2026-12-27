@@ -116,7 +116,14 @@ In Claude Code, install the `memorykg` plugin instead of editing `.mcp.json`. It
 /plugin install memorykg@flux-frontiers
 ```
 
-Turn on auto-update for the `flux-frontiers` marketplace in `/plugin` to get each release. Details: [docs/installation.md](docs/installation.md#claude-code-plugin).
+The same plugin installs in Codex:
+
+```bash
+codex plugin marketplace add Flux-Frontiers/KGRAG
+codex plugin add memorykg@flux-frontiers
+```
+
+In Claude Code, turn on auto-update for the `flux-frontiers` marketplace in `/plugin` to get each release. Details: [docs/installation.md](docs/installation.md#claude-code-plugin).
 
 ---
 
