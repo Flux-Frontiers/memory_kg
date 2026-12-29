@@ -1,6 +1,6 @@
 """MemoryKG — hybrid semantic + structural knowledge graph for document corpora."""
 
-__version__ = "0.15.0"
+__version__ = "0.16.0"
 
 from memory_kg.kg import MemoryKG
 from memory_kg.semantic_builder import SemanticBuildStats, SemanticMemoryBuilder

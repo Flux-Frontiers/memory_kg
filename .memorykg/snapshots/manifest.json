@@ -1,6 +1,6 @@
 {
   "format": "1.0",
-  "last_update": "2026-12-19T23:14:49.507365+00:00",
+  "last_update": "2026-12-29T20:50:49.041013+00:00",
   "snapshots": [
     {
       "key": "92f29d06e99afffef54d0710b101554a74a2eace",
@@ -404,6 +404,52 @@
           "nodes": 851,
           "edges": 4308,
           "coverage_delta": 0.025116895478935142,
+          "issues_delta": 0
+        }
+      }
+    },
+    {
+      "key": "0.16.0",
+      "branch": "claude/project-thread-phai2s",
+      "timestamp": "2026-12-29T20:50:49.038009+00:00",
+      "version": "0.16.0",
+      "subject": "repo:memory-kg",
+      "tool": "memory-kg",
+      "tool_version": "0.16.0",
+      "file": "0.16.0.json",
+      "metrics": {
+        "db_path": ".memorykg/graph.sqlite",
+        "total_nodes": 4576,
+        "total_edges": 26167,
+        "node_counts": {
+          "chunk": 1195,
+          "document": 23,
+          "entity": 814,
+          "keyword": 1242,
+          "section": 448,
+          "topic": 854
+        },
+        "edge_counts": {
+          "CONTAINS": 1643,
+          "CO_OCCURS_WITH": 12796,
+          "HAS_KEYWORD": 4260,
+          "HAS_TOPIC": 1134,
+          "MENTIONS_ENTITY": 2774,
+          "NEXT": 661,
+          "REFERENCES": 22,
+          "SIMILAR_TO": 2877
+        },
+        "meaningful_nodes": 4553,
+        "coverage_score": 0.8655509065550907,
+        "issues_count": 0,
+        "complexity_median": 20.0
+      },
+      "deltas": {
+        "vs_previous": null,
+        "vs_baseline": {
+          "nodes": 866,
+          "edges": 4347,
+          "coverage_delta": 0.02411327441978428,
           "issues_delta": 0
         }
       }
