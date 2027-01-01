@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`MemoryKG.close()` closes the vector store too.** It closed only the graph
+  database, so a program that opened many stores could run out of open files and
+  stop with `unable to open database file`. The ConvoMem benchmark never closed
+  its stores at all; it does now.
+
 ## [0.16.1] - 2027-01-01
 
 ### Fixed
