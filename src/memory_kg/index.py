@@ -1063,6 +1063,11 @@ class SemanticIndex:
         self._backend.open(wipe=wipe)
         return self._backend
 
+    def close(self) -> None:
+        """Close the backend's connection, if it has one open."""
+        if self._backend is not None:
+            self._backend.close()
+
     def count(self) -> int:
         """Return the number of indexed vectors, or 0 when nothing is built."""
         if self._backend is None and not self.vectors_path.exists():

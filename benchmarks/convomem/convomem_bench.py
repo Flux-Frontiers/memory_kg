@@ -304,6 +304,7 @@ def retrieve_for_item(
     tmpdir = Path(tempfile.mkdtemp(prefix="memorykg_convomem_"))
     corpus_dir = tmpdir / "corpus"
     kg_dir = tmpdir / ".memorykg"
+    kg: MemoryKG | None = None
 
     try:
         write_item_corpus(item, corpus_dir)
@@ -348,6 +349,8 @@ def retrieve_for_item(
         }
 
     finally:
+        if kg is not None:
+            kg.close()
         shutil.rmtree(tmpdir, ignore_errors=True)
 
 
