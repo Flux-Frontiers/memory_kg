@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A chunk's offsets cover its own text.** Where a short sentence repeats
+  ("Ok. Ok."), a chunk could end at the first copy or start at an earlier one,
+  and every chunk of the `heading` strategy was shifted by the blank lines under
+  its heading. Chunk text is unchanged. Text packs print the offsets, and the
+  ingest pipeline's chunk ids are made from them, so re-ingest to correct a
+  store built before this.
+
 ## [0.16.0] - 2026-12-29
 
 ### Added

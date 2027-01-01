@@ -364,18 +364,8 @@ def _groups_to_chunks(
         if len(chunk_text) < min_chunk_chars:
             continue
 
-        # Locate the chunk in the full section text
-        first_sent = group[0]
-        pos = full_text.find(first_sent, search_from)
-        if pos == -1:
-            pos = search_from
-
-        last_sent = group[-1]
-        end_pos = full_text.find(last_sent, pos)
-        if end_pos == -1:
-            end_pos = pos + len(chunk_text)
-        else:
-            end_pos += len(last_sent)
+        span = _locate_group(group, full_text, search_from)
+        pos, end_pos = span or (search_from, search_from + len(chunk_text))
 
         chunks.append(
             {
@@ -387,6 +377,34 @@ def _groups_to_chunks(
         search_from = pos
 
     return chunks
+
+
+def _locate_group(group: list[str], full_text: str, search_from: int) -> tuple[int, int] | None:
+    """Find the span of *full_text* that holds *group*'s sentences, in order.
+
+    Conversations repeat short sentences ("Ok.", "Thanks!"), so the first copy
+    of the first or last sentence is not always the chunk's. Each copy of the
+    first sentence is tried in turn, and a span counts only when it holds
+    exactly the group's words.
+
+    :param group: The chunk's sentences.
+    :param full_text: Section text the sentences came from.
+    :param search_from: Offset to start looking from.
+    :return: ``(start, end)`` offsets in *full_text*, or ``None`` if no span matches.
+    """
+    words = " ".join(group).split()
+    start = full_text.find(group[0], search_from)
+    while start != -1:
+        cursor = start
+        for sent in group:
+            found = full_text.find(sent, cursor)
+            if found == -1:
+                return None
+            cursor = found + len(sent)
+        if full_text[start:cursor].split() == words:
+            return start, cursor
+        start = full_text.find(group[0], start + 1)
+    return None
 
 
 def _extract_links(text: str) -> list[str]:
@@ -552,6 +570,7 @@ class HeadingChunker:
             section_text = section["text"].strip()
             if len(section_text) < self.min_chunk_chars:
                 continue
+            section_start = section["char_start"] + section["text"].index(section_text)
 
             if len(section_text) <= self.max_section_chars:
                 refs = _extract_links(section_text)
@@ -560,8 +579,8 @@ class HeadingChunker:
                         "text": section_text,
                         "section_title": section["title"],
                         "section_level": section["level"],
-                        "char_start": section["char_start"],
-                        "char_end": section["char_start"] + len(section_text),
+                        "char_start": section_start,
+                        "char_end": section_start + len(section_text),
                         "references": refs,
                     }
                 )
@@ -576,7 +595,7 @@ class HeadingChunker:
                     else:
                         groups[-1].append(sent)
                 sub_chunks = _groups_to_chunks(
-                    groups, section_text, section["char_start"], self.min_chunk_chars
+                    groups, section_text, section_start, self.min_chunk_chars
                 )
                 for sc in sub_chunks:
                     refs = _extract_links(sc["text"])

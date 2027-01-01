@@ -1,6 +1,10 @@
 """Tests for TextChunker."""
 
+import pytest
+
 from memory_kg.chunker import (
+    HeadingChunker,
+    SentenceGroupChunker,
     TextChunker,
     _extract_links,
     _split_by_headings,
@@ -74,3 +78,29 @@ def test_chunker_references_extracted():
     chunks = chunker.chunk(md, file_path="notes.md")
     all_refs = [r for c in chunks for r in c["references"]]
     assert "other.md" in all_refs
+
+
+_REPEATED = (
+    "# Knocking\n\nIntro line one. It has more words.\n\n"
+    "Ok. Ok. Second paragraph is here.\n\nOk. Third.\n\n"
+    "## Again\n\n\nKnock, knock! Who is there? Knock, knock! Ok.\n"
+)
+
+
+@pytest.mark.parametrize(
+    "chunker",
+    [
+        TextChunker(),
+        TextChunker(chunk_size=40, chunk_overlap=10),
+        SentenceGroupChunker(sentences_per_chunk=2, min_chunk_chars=1),
+        HeadingChunker(min_chunk_chars=1),
+        HeadingChunker(max_section_chars=40, min_chunk_chars=1),
+    ],
+    ids=["whole", "overlap", "sentence_group", "heading", "heading_overflow"],
+)
+def test_offsets_hold_the_chunks_own_words(chunker):
+    """A chunk's offsets cover its words, when sentences repeat or a section is stripped."""
+    chunks = chunker.chunk(_REPEATED, file_path="a.md")
+    assert len(chunks) >= 2
+    for c in chunks:
+        assert _REPEATED[c["char_start"] : c["char_end"]].split() == c["text"].split()
