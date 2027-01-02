@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`query` and `pack` list every direct match before any neighbor.** A match's
+  neighbors, mostly section headings, used to come before the next match, so a
+  result limit could drop matches the search had found. On MemBench, recall in
+  the top 10 goes from 66.0% to 82.5%, and recall@20 from 87.4% to 89.5%.
+  ConvoMem tiers 3 and 4 and LoCoMo gain up to 1.8 points, and LongMemEval is
+  unchanged. Needs the `matches_first()` of the next kgmodule-utils release.
+
 ### Fixed
 
 - **`MemoryKG.close()` closes the vector store too.** It closed only the graph

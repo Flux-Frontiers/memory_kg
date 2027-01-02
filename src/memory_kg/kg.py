@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from kg_utils.retrieval import matches_first
 from kg_utils.stats import kg_stats, stats_from_store
 from kg_utils.validation import MAX_MAX_NODES, bounded_int
 from kg_utils.vector_backend import SqliteVecBackend
@@ -727,9 +728,9 @@ class MemoryKG:
             base_dist = seed_rank.get(prov.via_seed, {"dist": 1e9})["dist"]
             kind_pri = _KIND_PRIORITY.get(n["kind"], 99)
             semantic_boost = _semantic_rank_boost(nid, all_edges)
-            n["_rank_key"] = (
-                base_dist,
+            n["_rank_key"] = matches_first(
                 prov.best_hop,
+                base_dist,
                 -semantic_boost,
                 kind_pri,
                 n["id"],
@@ -815,9 +816,9 @@ class MemoryKG:
             base_dist = seed_rank.get(prov.via_seed, {"dist": 1e9})["dist"]
             kind_pri = _KIND_PRIORITY.get(n["kind"], 99)
             semantic_boost = _semantic_rank_boost(nid, all_edges)
-            n["_rank_key"] = (
-                base_dist,
+            n["_rank_key"] = matches_first(
                 prov.best_hop,
+                base_dist,
                 -semantic_boost,
                 kind_pri,
                 n["id"],
