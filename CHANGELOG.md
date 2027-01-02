@@ -7,12 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.17.0] - 2027-01-01
+
+### Changed
+
+- **`query` and `pack` list every direct match before any neighbor.** A match's
+  neighbors, mostly section headings, used to come before the next match, so a
+  result limit could drop matches the search had found. On MemBench, recall in
+  the top 10 goes from 66.0% to 82.5%, and recall@20 from 87.4% to 89.5%.
+  ConvoMem tiers 3 and 4 and LoCoMo gain up to 1.8 points, and LongMemEval is
+  unchanged.
+- Requires `kgmodule-utils>=0.42.0`, for `matches_first()`.
+
 ### Fixed
 
 - **`MemoryKG.close()` closes the vector store too.** It closed only the graph
   database, so a program that opened many stores could run out of open files and
   stop with `unable to open database file`. The ConvoMem benchmark never closed
   its stores at all; it does now.
+- **Searches are faster on a large graph.** SQLite read every edge to find the
+  ones between the results. It now starts from the results.
 
 ## [0.16.1] - 2027-01-01
 

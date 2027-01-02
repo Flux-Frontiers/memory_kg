@@ -46,7 +46,7 @@ packages = [{ include = "memory_kg", from = "src" }]
 # ---------------------------------------------------------------------------
 [project]
 name = "memory-kg"
-version = "0.16.1"
+version = "0.17.0"
 description = "A tool to build a semantically searchable knowledge graph from memories"
 readme = "README.md"
 license = "Elastic-2.0"
@@ -88,7 +88,8 @@ dependencies = [
     # 0.29.0: the MCP server is kg_utils.mcp's ([mcp] brings mcp itself),
     # stats() is the fleet stats shape, and LanceDB is gone.
     # 0.37.0: `memorykg mcp --write-plugin`, which generates plugin/.
-    "kgmodule-utils[sqlite-vec,mcp]>=0.40.0",
+    # 0.42.0: matches_first(), the result order query() and pack() use.
+    "kgmodule-utils[sqlite-vec,mcp]>=0.42.0",
 ]
 
 [project.optional-dependencies]

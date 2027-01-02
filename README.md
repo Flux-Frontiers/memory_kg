@@ -8,7 +8,7 @@
 [![CI](https://github.com/Flux-Frontiers/memory_kg/actions/workflows/ci.yml/badge.svg)](https://github.com/Flux-Frontiers/memory_kg/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![License: Elastic-2.0](https://img.shields.io/badge/License-Elastic%202.0-blue.svg)](https://www.elastic.co/licensing/elastic-license)
-[![Version](https://img.shields.io/badge/version-0.16.1-blue.svg)](https://github.com/Flux-Frontiers/memory_kg/releases)
+[![Version](https://img.shields.io/badge/version-0.17.0-blue.svg)](https://github.com/Flux-Frontiers/memory_kg/releases)
 [![Poetry](https://img.shields.io/endpoint?url=https://python-poetry.org/badge/v0.json)](https://python-poetry.org/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.21282909-blue.svg)](https://doi.org/10.5281/zenodo.21282909)
 
@@ -20,11 +20,11 @@
 
 ## TL;DR
 
-MemoryKG achieves **96.3% tier-1 retrieval recall on the ConvoMem benchmark at k=20** (500 tier-1 items; 88.7% averaged across all 1,897 items spanning tiers 1–4), exceeding MemPal's published 92.9% tier-1 baseline by +3.4 pp. No LLM, no API key, no cloud inference at any stage. Full write-up: [`benchmarks/convomem/convomem_article.pdf`](benchmarks/convomem/convomem_article.pdf).
+MemoryKG achieves **96.3% tier-1 retrieval recall on the ConvoMem benchmark at k=20** (500 tier-1 items; 89.0% averaged across all 1,897 items spanning tiers 1–4), exceeding MemPal's published 92.9% tier-1 baseline by +3.4 pp. No LLM, no API key, no cloud inference at any stage. Full write-up: [`benchmarks/convomem/convomem_article.pdf`](benchmarks/convomem/convomem_article.pdf).
 
 Recall is measured by substring containment in the top-10 retrieved nodes: an evidence message counts as found if its text appears verbatim in (or contains) any retrieved node — lenient toward retrieval, but it cannot be fooled by paraphrase.
 
-On the LongMemEval-S benchmark, MemoryKG scores **98.2% Recall@5, 99.2% Recall@10, 0.954 NDCG@10** with zero inference (re-verified 2026-08-26). Against MemoryPalace hybrid v2 — the best LLM-free configuration either system has — it wins at depth (NDCG@10 0.954 vs 0.934, R@10 99.2% vs 99.0%) and trails by 0.2 pp at R@5 (98.2% vs 98.4%). LLM-augmented systems still rank higher at R@5 (MemoryPalace v4 + Haiku at 100%, v3 + Haiku rerank at 99.4%, Supermemory ASMR at ~99%); MemoryKG closes most of that gap without paying the inference cost. Full write-up: [`benchmarks/longmemeval/longmemeval_article.pdf`](benchmarks/longmemeval/longmemeval_article.pdf).
+On the LongMemEval-S benchmark, MemoryKG scores **98.2% Recall@5, 99.2% Recall@10, 0.953 NDCG@10** with zero inference (re-verified 2027-01-01). Against MemoryPalace hybrid v2 — the best LLM-free configuration either system has — it wins at depth (NDCG@10 0.953 vs 0.934, R@10 99.2% vs 99.0%) and trails by 0.2 pp at R@5 (98.2% vs 98.4%). LLM-augmented systems still rank higher at R@5 (MemoryPalace v4 + Haiku at 100%, v3 + Haiku rerank at 99.4%, Supermemory ASMR at ~99%); MemoryKG closes most of that gap without paying the inference cost. Full write-up: [`benchmarks/longmemeval/longmemeval_article.pdf`](benchmarks/longmemeval/longmemeval_article.pdf).
 
 | System | LongMemEval R@5 | LLM at query time | Cost / query |
 |---|--:|---|--:|
@@ -41,7 +41,7 @@ On the LongMemEval-S benchmark, MemoryKG scores **98.2% Recall@5, 99.2% Recall@1
 | Stella (dense retriever) | ~85% | None | $0 |
 | BM25 (sparse baseline) | ~70% | None | $0 |
 
-With the sibling boost enabled on LongMemEval, **recall_all@10 reaches 98.6%** — meaning MemoryKG retrieves *every* required session for 493 of 500 questions without any LLM. No published system reports this metric; we track it because multi-session coverage is the real test of memory completeness.
+With the sibling boost enabled on LongMemEval, **recall_all@10 reaches 98.4%** — meaning MemoryKG retrieves *every* required session for 492 of 500 questions without any LLM. No published system reports this metric; we track it because multi-session coverage is the real test of memory completeness.
 
 The field has been over-engineering retrieval. A graph-augmented index with correct search-space scoping matches the best LLM-free result in the field at a fraction of the complexity.
 
@@ -53,7 +53,7 @@ Most "memory" systems flatten a session into a single embedding and lean on an L
 
 1. **Finer granularity.** Sessions are chunked by heading, not embedded as 2,000-word blobs. A 150-word chunk about "Dr. Chen's appointment" is dramatically more discriminative than the session it lives in.
 2. **Structural expansion.** A `HAS_TOPIC` or `MENTIONS_ENTITY` edge from a weakly-matching chunk surfaces strongly-linked neighbors that pure cosine similarity never finds.
-3. **Score-first ranking.** Graph proximity breaks ties *within* a vector-quality band — never across one. Good seeds get amplified; bad seeds don't get rescued.
+3. **Matches first.** Every direct match is listed, best first, before any neighbor the graph adds. A neighbor can extend the results but never push a match out of them.
 4. **Kind-aware ranking.** Chunk matches outrank entity stubs outrank synthetic topic summaries. Flat vector stores treat every document equally.
 5. **Search-space scoping.** When the benchmark defines a per-question candidate pool, MemoryKG honours it (`haystack_files=...`). This was the +11 pp fix that narrowed the gap to the inference-based leaderboard.
 
@@ -76,7 +76,7 @@ MemoryKG shares its architecture with [PyCodeKG](https://github.com/Flux-Frontie
 - **Semantic chunking** — Multiple strategies: `heading` (one chunk per `## Section`), `fixed`, `sentence_group`, `semantic` (embedding-boundary detection)
 - **Deterministic knowledge graph** — SQLite-backed canonical store with typed nodes and provenance-tracked edges
 - **Relation extraction** — Topics, named entities, keywords; co-occurrence and similarity edges built automatically
-- **Hybrid query model** — Semantic seeding (sqlite-vec) + structural expansion (graph traversal) + score-first ranking
+- **Hybrid query model** — Semantic seeding (sqlite-vec) + structural expansion (graph traversal), with every direct match ranked before any neighbor
 - **Haystack-scoped search** — Restrict vector seeding to a per-question candidate pool for benchmark-grade precision
 - **Passage packing** — Source-grounded text passages with headings, ready to paste into an LLM prompt
 - **Coverage analysis & temporal snapshots** — Per-document metrics, hot chunks, orphan detection, version-over-version diffs
@@ -203,7 +203,7 @@ poetry run python3 benchmarks/longmemeval/longmemeval_memkg.py run \
   --out benchmarks/longmemeval/results_20260826_bge_haystack.jsonl
 
 # Expected: R@1=90.4%  R@5=98.2%  R@10=99.2%
-#           recall_all@10=98.8%  NDCG@10=0.953  misses@10=4/500
+#           recall_all@10=98.4%  NDCG@10=0.953  misses@10=4/500
 ```
 
 ### ConvoMem — 96.3% Tier-1 Recall Across 1,897 Items
@@ -217,7 +217,7 @@ poetry run python3 benchmarks/convomem/convomem_bench.py --limit 1000 --tier 2
 poetry run python3 benchmarks/convomem/convomem_bench.py --limit 1000 --tier 3
 poetry run python3 benchmarks/convomem/convomem_bench.py --limit 1000 --tier 4
 
-# Expected: 96.3% tier-1 recall@20 (500 items); 88.7% averaged across all 1,897 items in tiers 1-4 (~20 min)
+# Expected: 96.3% tier-1 recall@20 (500 items); 89.0% averaged across all 1,897 items in tiers 1-4 (~20 min)
 ```
 
 **Hardware tested:** Apple M5 Max MacBook Pro, 64 GB RAM. Also runs on CUDA and pure CPU (`MEMORYKG_DEVICE=cpu`).
@@ -250,7 +250,7 @@ If you use MemoryKG in your research or project, please cite it:
 
 **APA**
 
-> Suchanek, E. G. (2027). *MemoryKG: Hybrid Semantic-Graph Knowledge Base for Conversational Memory* (Version 0.16.1) [Software]. Flux-Frontiers. https://github.com/Flux-Frontiers/memory_kg
+> Suchanek, E. G. (2027). *MemoryKG: Hybrid Semantic-Graph Knowledge Base for Conversational Memory* (Version 0.17.0) [Software]. Flux-Frontiers. https://github.com/Flux-Frontiers/memory_kg
 
 **BibTeX**
 
@@ -258,7 +258,7 @@ If you use MemoryKG in your research or project, please cite it:
 @software{suchanek_memory_kg,
   author    = {Suchanek, Eric G.},
   title     = {{MemoryKG}: Hybrid Semantic-Graph Knowledge Base for Conversational Memory},
-  version   = {0.16.1},
+  version   = {0.17.0},
   year      = {2027},
   publisher = {Flux-Frontiers},
   url       = {https://github.com/Flux-Frontiers/memory_kg},
