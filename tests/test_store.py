@@ -1,5 +1,6 @@
 """Tests for GraphStore."""
 
+import itertools
 import os
 import sqlite3
 import subprocess
@@ -292,3 +293,30 @@ def test_store_write_accepts_dict_values(tmp_path, monkeypatch):
     assert s["total_nodes"] == 3
     assert s["total_edges"] == 3
     store.close()
+
+
+def _line_graph(tmp_path):
+    """The fan-in chunks, each linked to the next."""
+    nodes, _, ids = _fan_in_graph()
+    store = GraphStore(tmp_path / "line.sqlite")
+    edges = [DocEdge(src=a, rel="NEXT", dst=b) for a, b in itertools.pairwise(ids)]
+    store.write(nodes, edges, wipe=True)
+    return store, ids
+
+
+def test_edges_within_starts_from_the_given_nodes(tmp_path):
+    """Starting from the edge table reads all of it: seconds on a large graph."""
+    store, ids = _line_graph(tmp_path)
+    asked: list[str] = []
+    store.con.set_trace_callback(asked.append)
+    store.edges_within(set(ids))
+    store.con.set_trace_callback(None)
+    (join,) = [sql for sql in asked if "JOIN" in sql]
+    plan = [row[3] for row in store.con.execute(f"EXPLAIN QUERY PLAN {join}")]
+    assert any(" e " in step and "src=?" in step for step in plan), plan
+
+
+def test_edges_within_returns_edges_in_a_fixed_order(tmp_path):
+    """A set's order changes from run to run; the result must not."""
+    store, ids = _line_graph(tmp_path)
+    assert [e["src"] for e in store.edges_within(set(ids))] == ids[:-1]

@@ -22,6 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   database, so a program that opened many stores could run out of open files and
   stop with `unable to open database file`. The ConvoMem benchmark never closed
   its stores at all; it does now.
+- **Searches are faster on a large graph.** SQLite read every edge to find the
+  ones between the results. It now starts from the results.
 
 ## [0.16.1] - 2027-01-01
 
