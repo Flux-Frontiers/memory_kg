@@ -295,12 +295,12 @@ def _semantic_rank_boost(node_id: str, edges: list[dict]) -> float:
 def _with_contract_keys(ranked: list[dict], min_score: float) -> list[dict]:
     """Add the kg_utils contract keys to ranked nodes and apply ``min_score``.
 
-    :param ranked: Nodes in rank order, each with ``_rank_key`` whose first
-        element is the cosine distance of the seed it was reached from.
+    :param ranked: Nodes in rank order, each with a ``matches_first()`` ``_rank_key``:
+        its hop, then the cosine distance of the seed it was reached from.
     :param min_score: Drop nodes whose seed cosine is below this.
     :return: The nodes kept, in the same order.
     """
-    sims = [max(0.0, 1.0 - n["_rank_key"][0]) for n in ranked]
+    sims = [max(0.0, 1.0 - n["_rank_key"][1]) for n in ranked]
     best = max(sims, default=0.0)
     kept = []
     for n, sim in zip(ranked, sims, strict=True):
@@ -309,7 +309,7 @@ def _with_contract_keys(ranked: list[dict], min_score: float) -> list[dict]:
         n["relevance"] = {
             "semantic": sim,
             "score": sim / best if best > 0 else 0.0,
-            "hop": n["_rank_key"][1],
+            "hop": n["_rank_key"][0],
         }
         n["module_path"] = n.get("file_path")
         n["docstring"] = (n.get("text") or n.get("title") or "")[:200]
