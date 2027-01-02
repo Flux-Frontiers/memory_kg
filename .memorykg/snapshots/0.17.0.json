@@ -1,0 +1,127 @@
+{
+  "key": "0.17.0",
+  "branch": "feat/matches-first",
+  "timestamp": "2027-01-02T03:56:07.061376+00:00",
+  "version": "0.17.0",
+  "subject": "repo:memory-kg",
+  "tool": "memory-kg",
+  "tool_version": "0.17.0",
+  "tree_hash": "d6989adfc3abb8c6e1aa6ac66feeb1c5c3c5e4ed",
+  "metrics": {
+    "db_path": ".memorykg/graph.sqlite",
+    "total_nodes": 4621,
+    "total_edges": 26366,
+    "node_counts": {
+      "chunk": 1209,
+      "document": 24,
+      "entity": 822,
+      "keyword": 1250,
+      "section": 448,
+      "topic": 868
+    },
+    "edge_counts": {
+      "CONTAINS": 1657,
+      "CO_OCCURS_WITH": 12840,
+      "HAS_KEYWORD": 4317,
+      "HAS_TOPIC": 1149,
+      "MENTIONS_ENTITY": 2794,
+      "NEXT": 672,
+      "REFERENCES": 22,
+      "SIMILAR_TO": 2915
+    },
+    "meaningful_nodes": 4597,
+    "coverage_score": 0.8676592224979323,
+    "issues_count": 0,
+    "complexity_median": 22.0
+  },
+  "hotspots": [
+    {
+      "id": "chunk:CHANGELOG.md:0010",
+      "file_path": "CHANGELOG.md",
+      "label": "Fixed",
+      "references": 0,
+      "semantic_links": 28,
+      "total_links": 29
+    },
+    {
+      "id": "chunk:docs/ingestion.md:0002",
+      "file_path": "docs/ingestion.md",
+      "label": "Pipeline Overview",
+      "references": 0,
+      "semantic_links": 26,
+      "total_links": 27
+    },
+    {
+      "id": "chunk:docs/ingestion.md:0025",
+      "file_path": "docs/ingestion.md",
+      "label": "Embedding Model",
+      "references": 0,
+      "semantic_links": 23,
+      "total_links": 24
+    },
+    {
+      "id": "chunk:CHANGELOG.md:0219",
+      "file_path": "CHANGELOG.md",
+      "label": "Changed",
+      "references": 0,
+      "semantic_links": 23,
+      "total_links": 23
+    },
+    {
+      "id": "chunk:CHANGELOG.md:0210",
+      "file_path": "CHANGELOG.md",
+      "label": "Changed",
+      "references": 0,
+      "semantic_links": 22,
+      "total_links": 23
+    },
+    {
+      "id": "chunk:CHANGELOG.md:0007",
+      "file_path": "CHANGELOG.md",
+      "label": "Fixed",
+      "references": 0,
+      "semantic_links": 20,
+      "total_links": 21
+    },
+    {
+      "id": "chunk:analysis/memory_kg_analysis_20260425.md:0009",
+      "file_path": "analysis/memory_kg_analysis_20260425.md",
+      "label": "Fan-In Ranking",
+      "references": 0,
+      "semantic_links": 20,
+      "total_links": 21
+    },
+    {
+      "id": "chunk:docs/CHEATSHEET.md:0051",
+      "file_path": "docs/CHEATSHEET.md",
+      "label": "Edge Types",
+      "references": 0,
+      "semantic_links": 20,
+      "total_links": 21
+    },
+    {
+      "id": "chunk:docs/cli-reference.md:0012",
+      "file_path": "docs/cli-reference.md",
+      "label": "`memorykg query` \u2014 Hybrid search",
+      "references": 0,
+      "semantic_links": 20,
+      "total_links": 21
+    },
+    {
+      "id": "chunk:CHANGELOG.md:0228",
+      "file_path": "CHANGELOG.md",
+      "label": "Added",
+      "references": 0,
+      "semantic_links": 20,
+      "total_links": 20
+    }
+  ],
+  "issues": [],
+  "vs_previous": null,
+  "vs_baseline": {
+    "nodes": 911,
+    "edges": 4546,
+    "coverage_delta": 0.026221590362625835,
+    "issues_delta": 0
+  }
+}

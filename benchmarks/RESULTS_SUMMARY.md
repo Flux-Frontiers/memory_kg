@@ -8,6 +8,14 @@
 
 ---
 
+## Re-run on 2027-01-01 (0.17.0 order)
+
+With every direct match listed before any neighbor, R@1 90.4%, R@5 98.2% and
+R@10 99.2% are unchanged, with the same four misses. nDCG@10 is 0.953 and
+recall_all@10 is 98.4%, from 98.8%. The order before 0.17.0 gives the same
+figures on the same index, so the order did not cause that drop. The rest of
+this file records the 2026-08 run.
+
 ## Canonical numbers (2026-08 re-run)
 
 Re-run per [`RETEST_PLAN.md`](RETEST_PLAN.md) against current code and the
@@ -130,7 +138,8 @@ and the external essay as though it were the headline result. It is not.
 ## Key Changes That Drove Improvements
 
 1. **Score-first ranking** (`base_dist` first in `_rank_key`, not hop distance) — +8.8 pp R@5
-   File: `src/memory_kg/kg.py:558,636`
+   File: `src/memory_kg/kg.py:558,636`. The order it replaced put the semantic boost ahead of
+   distance. 0.17.0 puts hop first again, with distance next.
 
 2. **k 50 → 150** (more seeds, better haystack coverage) — part of +8.8 pp
    File: `benchmarks/longmemeval/longmemeval_memkg.py:601`
@@ -159,7 +168,7 @@ Query
   ├─ Graph expansion (hop=1)
   │    └─ edges: CONTAINS, NEXT, REFERENCES, HAS_TOPIC, MENTIONS_ENTITY, HAS_KEYWORD
   │
-  ├─ Score-first ranking (base_dist → hop → semantic_boost → kind_priority)
+  ├─ Matches first (hop → base_dist → semantic_boost → kind_priority; base_dist first before 0.17.0)
   │
   └─ Temporal re-rank for temporal-reasoning questions (date proximity boost)
 ```
